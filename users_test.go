@@ -5,6 +5,7 @@ package tailscale
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -91,4 +92,19 @@ func TestClient_Users_Get(t *testing.T) {
 	assert.Equal(t, http.MethodGet, server.Method)
 	assert.Equal(t, "/api/v2/users/12345", server.Path)
 	assert.Equal(t, expectedUser, actualUser)
+}
+
+func TestClient_Users_SetRole(t *testing.T) {
+	t.Parallel()
+
+	client, server := NewTestHarness(t)
+	server.ResponseCode = http.StatusOK
+
+	assert.NoError(t, client.Users().SetRole(context.Background(), "12345", UserRoleAdmin))
+	assert.Equal(t, http.MethodPost, server.Method)
+	assert.Equal(t, "/api/v2/users/12345/role", server.Path)
+
+	body := make(map[string]string)
+	assert.NoError(t, json.Unmarshal(server.Body.Bytes(), &body))
+	assert.Equal(t, map[string]string{"role": "admin"}, body)
 }
