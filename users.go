@@ -97,3 +97,15 @@ func (ur *UsersResource) Get(ctx context.Context, id string) (*User, error) {
 
 	return body[User](ur, req)
 }
+
+// SetRole updates the role of the [User] identified by the given id.
+func (ur *UsersResource) SetRole(ctx context.Context, id string, role UserRole) error {
+	req, err := ur.buildRequest(ctx, http.MethodPost, ur.buildURL("users", id, "role"), requestBody(map[string]UserRole{
+		"role": role,
+	}))
+	if err != nil {
+		return err
+	}
+
+	return ur.do(req, nil)
+}
