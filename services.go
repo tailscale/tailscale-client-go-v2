@@ -5,6 +5,7 @@ package tailscale
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 )
 
@@ -22,6 +23,8 @@ type Service struct {
 	Annotations map[string]string `json:"annotations,omitempty"`
 	Ports       []string          `json:"ports,omitempty"`
 	Tags        []string          `json:"tags,omitempty"`
+	ServiceType string            `json:"serviceType,omitempty"`
+	Config      json.RawMessage   `json:"config,omitempty"`
 }
 
 type serviceList struct {
@@ -70,6 +73,32 @@ func (sr *ServicesResource) Delete(ctx context.Context, name string) error {
 	}
 
 	return sr.do(req, nil)
+}
+
+// ServiceDeviceApproval is the approval status of a [Service] on a device.
+type ServiceDeviceApproval struct {
+	Approved     bool `json:"approved"`
+	AutoApproved bool `json:"autoApproved"`
+}
+
+// GetDeviceApproval retrieves the approval status of a [Service] on a device.
+func (sr *ServicesResource) GetDeviceApproval(ctx context.Context, name, deviceID string) (*ServiceDeviceApproval, error) {
+	req, err := sr.buildRequest(ctx, http.MethodGet, sr.buildTailnetURL("services", name, "device", deviceID, "approved"))
+	if err != nil {
+		return nil, err
+	}
+
+	return body[ServiceDeviceApproval](sr, req)
+}
+
+// SetDeviceApproval approves or revokes a [Service] on a device.
+func (sr *ServicesResource) SetDeviceApproval(ctx context.Context, name, deviceID string, approved bool) (*ServiceDeviceApproval, error) {
+	req, err := sr.buildRequest(ctx, http.MethodPost, sr.buildTailnetURL("services", name, "device", deviceID, "approved"), requestBody(map[string]bool{"approved": approved}))
+	if err != nil {
+		return nil, err
+	}
+
+	return body[ServiceDeviceApproval](sr, req)
 }
 
 // VIPService is an alias for [Service].
