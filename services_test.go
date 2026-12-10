@@ -50,6 +50,8 @@ func TestClient_GetService(t *testing.T) {
 		Comment:     "test service",
 		Ports:       []string{"443"},
 		Tags:        []string{"tag:web"},
+		ServiceType: "pam/postgresql",
+		Config:      json.RawMessage(`{"postgresql":{"deployment":"standard"}}`),
 	}
 	server.ResponseBody = expected
 
@@ -72,6 +74,8 @@ func TestClient_CreateOrUpdateService(t *testing.T) {
 		Comment:     "new service",
 		Ports:       []string{"443"},
 		Tags:        []string{"tag:web"},
+		ServiceType: "pam/postgresql",
+		Config:      json.RawMessage(`{"postgresql":{"deployment":"standard"}}`),
 	}
 
 	err := client.Services().CreateOrUpdate(context.Background(), svc)
@@ -83,6 +87,27 @@ func TestClient_CreateOrUpdateService(t *testing.T) {
 	err = json.Unmarshal(server.Body.Bytes(), &received)
 	assert.NoError(t, err)
 	assert.Equal(t, svc, received)
+}
+
+func TestClient_ServiceDeviceApproval(t *testing.T) {
+	t.Parallel()
+
+	client, server := NewTestHarness(t)
+	server.ResponseCode = http.StatusOK
+	server.ResponseBody = ServiceDeviceApproval{Approved: true}
+
+	got, err := client.Services().SetDeviceApproval(context.Background(), "svc:db", "nNode1", true)
+	assert.NoError(t, err)
+	assert.Equal(t, http.MethodPost, server.Method)
+	assert.Equal(t, "/api/v2/tailnet/example.com/services/svc:db/device/nNode1/approved", server.Path)
+	assert.JSONEq(t, `{"approved":true}`, server.Body.String())
+	assert.True(t, got.Approved)
+
+	got, err = client.Services().GetDeviceApproval(context.Background(), "svc:db", "nNode1")
+	assert.NoError(t, err)
+	assert.Equal(t, http.MethodGet, server.Method)
+	assert.Equal(t, "/api/v2/tailnet/example.com/services/svc:db/device/nNode1/approved", server.Path)
+	assert.True(t, got.Approved)
 }
 
 func TestClient_DeleteService(t *testing.T) {
