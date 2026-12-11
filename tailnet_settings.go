@@ -19,6 +19,10 @@ type TailnetSettings struct {
 	ACLsExternallyManagedOn bool   `json:"aclsExternallyManagedOn"`
 	ACLsExternalLink        string `json:"aclsExternalLink"`
 
+	// AdminConsoleSessionTimeoutMinutes is the admin console session timeout in minutes.
+	// A value of 0 disables the timeout.
+	AdminConsoleSessionTimeoutMinutes int `json:"adminConsoleSessionTimeoutMinutes"`
+
 	DevicesApprovalOn      bool `json:"devicesApprovalOn"`
 	DevicesAutoUpdatesOn   bool `json:"devicesAutoUpdatesOn"`
 	DevicesKeyDurationDays int  `json:"devicesKeyDurationDays"` // days before device key expiry
@@ -44,6 +48,10 @@ type TailnetSettings struct {
 type UpdateTailnetSettingsRequest struct {
 	ACLsExternallyManagedOn *bool   `json:"aclsExternallyManagedOn"`
 	ACLsExternalLink        *string `json:"aclsExternalLink"`
+
+	// AdminConsoleSessionTimeoutMinutes is the admin console session timeout in minutes.
+	// A value of 0 disables the timeout.
+	AdminConsoleSessionTimeoutMinutes *int `json:"adminConsoleSessionTimeoutMinutes,omitempty"`
 
 	DevicesApprovalOn      *bool `json:"devicesApprovalOn,omitempty"`
 	DevicesAutoUpdatesOn   *bool `json:"devicesAutoUpdatesOn,omitempty"`
