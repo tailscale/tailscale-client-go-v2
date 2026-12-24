@@ -21,6 +21,7 @@ func TestClient_TailnetSettings_Get(t *testing.T) {
 	expected := TailnetSettings{
 		ACLsExternallyManagedOn:                true,
 		ACLsExternalLink:                       "https://foo.com",
+		AdminConsoleSessionTimeoutMinutes:      180,
 		DevicesApprovalOn:                      true,
 		DevicesAutoUpdatesOn:                   true,
 		DevicesKeyDurationDays:                 5,
@@ -51,6 +52,7 @@ func TestClient_TailnetSettings_Update(t *testing.T) {
 	updateRequest := UpdateTailnetSettingsRequest{
 		ACLsExternallyManagedOn:                PointerTo(true),
 		ACLsExternalLink:                       PointerTo("https://foo.com"),
+		AdminConsoleSessionTimeoutMinutes:      PointerTo(0),
 		DevicesApprovalOn:                      PointerTo(true),
 		DevicesAutoUpdatesOn:                   PointerTo(true),
 		DevicesKeyDurationDays:                 PointerTo(5),
